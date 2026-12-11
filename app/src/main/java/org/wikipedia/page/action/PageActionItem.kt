@@ -82,6 +82,11 @@ enum class PageActionItem constructor(val id: Int,
         override fun select(cb: Callback) {
             cb.onViewOnMapSelected()
         }
+    },
+    TRANSLATE(14, R.id.page_translate, R.string.menu_page_translate, R.drawable.ic_translate_white_24dp) {
+        override fun select(cb: Callback) {
+            cb.onTranslateSelected()
+        }
     };
 
     abstract fun select(cb: Callback)
@@ -112,7 +117,7 @@ enum class PageActionItem constructor(val id: Int,
 
     companion object {
         val DEFAULT_TOOLBAR_LIST = listOf(SAVE, LANGUAGE, FIND_IN_ARTICLE, THEME, CONTENTS).map { it.id }
-        val DEFAULT_OVERFLOW_MENU_LIST = listOf(SHARE, ADD_TO_WATCHLIST, VIEW_TALK_PAGE, VIEW_EDIT_HISTORY, VIEW_ON_MAP, NEW_TAB, HOME, CATEGORIES, EDIT_ARTICLE).map { it.id }
+        val DEFAULT_OVERFLOW_MENU_LIST = listOf(SHARE, ADD_TO_WATCHLIST, VIEW_TALK_PAGE, VIEW_EDIT_HISTORY, VIEW_ON_MAP, TRANSLATE, NEW_TAB, HOME, CATEGORIES, EDIT_ARTICLE).map { it.id }
 
         fun find(id: Int): PageActionItem {
             return entries.find { id == it.id || id == it.viewId } ?: entries[0]
