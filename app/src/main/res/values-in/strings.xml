@@ -116,6 +116,8 @@
   <string name="page_edit_history_empty_search_message">Coba ubah &lt;a href=\"#\"&gt;penyaring&lt;/a&gt; untuk melihat lebih banyak suntingan</string>
   <string name="menu_page_show_tabs">Tampilkan tab</string>
   <string name="menu_page_other_languages">Ubah bahasa</string>
+  <string name="menu_page_translate">Terjemahkan ke Indonesia</string>
+  <string name="menu_page_show_original">Tampilkan artikel asli</string>
   <string name="menu_page_find_in_page">Cari di artikel</string>
   <string name="menu_page_add_to_watchlist">Tambahkan ke Daftar Pantauan</string>
   <string name="menu_page_watch">Pantau</string>
