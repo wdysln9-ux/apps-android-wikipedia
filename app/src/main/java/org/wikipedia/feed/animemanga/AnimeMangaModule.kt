@@ -37,7 +37,7 @@ fun AnimeMangaModule(wikiSite: WikiSite, pages: List<PageTitle>, onPageClick: (P
         subTitleResId = R.string.home_feed_anime_manga_subtitle, onHideCardClick = onHideCardClick,
         onHideModuleClick = onHideModuleClick, onCardInView = onCardImpression) {
         Column(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            pages.chunked(3).forEachIndexed { section, group ->
+            pages.chunked(2).forEachIndexed { section, group ->
                 when (section % 10) {
                     0 -> { Tile(group[0], onPageClick, Modifier.padding(horizontal = 16.dp), 210.dp, featured = true)
                         group.drop(1).forEach { Tile(it, onPageClick, Modifier.padding(horizontal = 16.dp), horizontal = true) } }
@@ -48,7 +48,7 @@ fun AnimeMangaModule(wikiSite: WikiSite, pages: List<PageTitle>, onPageClick: (P
                         group.take(2).forEach { Tile(it, onPageClick, Modifier.weight(1f), 116.dp) } }
                         group.drop(2).forEach { Tile(it, onPageClick, Modifier.padding(horizontal = 16.dp), horizontal = true) } }
                     3 -> group.forEachIndexed { index, page -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${section * 3 + index + 1}", color = WikipediaTheme.colors.progressiveColor, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
+                        Text("${section * 2 + index + 1}", color = WikipediaTheme.colors.progressiveColor, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
                         Tile(page, onPageClick, Modifier.weight(1f), horizontal = true) } }
                     4 -> { Tile(group[0], onPageClick, Modifier.padding(horizontal = 16.dp), 170.dp)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
