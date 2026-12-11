@@ -2,15 +2,18 @@ package org.wikipedia.feed.animemanga
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,14 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.wikipedia.R
 import org.wikipedia.compose.components.FadeInAsyncImage
 import org.wikipedia.compose.theme.WikipediaTheme
@@ -44,6 +45,14 @@ fun AnimeMangaModule(
     onHideModuleClick: () -> Unit,
     onCardImpression: () -> Unit
 ) {
+    if (pages.isEmpty()) {
+        return
+    }
+
+    val featuredPage = pages.first()
+    val carouselPages = pages.drop(1).take(6)
+    val normalPages = pages.drop(7)
+
     CommunityModuleContainer(
         wikiSite = wikiSite,
         titleResId = R.string.home_feed_anime_manga_title,
@@ -53,23 +62,60 @@ fun AnimeMangaModule(
         onCardInView = onCardImpression
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            pages.chunked(2).forEach { rowPages ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    rowPages.forEach { page ->
-                        ArticleTile(
-                            page = page,
-                            onClick = onPageClick,
-                            modifier = Modifier.weight(1f)
-                        )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SectionLabel(R.string.home_feed_anime_manga_featured)
+                FeaturedArticle(
+                    page = featuredPage,
+                    onClick = onPageClick
+                )
+            }
+
+            if (carouselPages.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SectionLabel(R.string.home_feed_anime_manga_carousel)
                     }
-                    if (rowPages.size == 1) {
-                        Spacer(Modifier.weight(1f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Spacer(Modifier.width(4.dp))
+                        carouselPages.forEach { page ->
+                            CarouselArticle(
+                                page = page,
+                                onClick = onPageClick
+                            )
+                        }
+                        Spacer(Modifier.width(4.dp))
+                    }
+                }
+            }
+
+            if (normalPages.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SectionLabel(R.string.home_feed_anime_manga_normal)
+                    normalPages.forEachIndexed { index, page ->
+                        NormalArticle(
+                            page = page,
+                            onClick = onPageClick
+                        )
+                        if (index != normalPages.lastIndex) {
+                            androidx.compose.material3.HorizontalDivider(
+                                color = WikipediaTheme.colors.borderColor
+                            )
+                        }
                     }
                 }
             }
@@ -78,53 +124,107 @@ fun AnimeMangaModule(
 }
 
 @Composable
-private fun ArticleTile(
-    page: PageTitle,
-    onClick: (PageTitle) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val title = StringUtil.fromHtml(page.displayText.ifBlank { page.text.replace('_', ' ') })
-        .toString().trim()
-    val excerpt = page.extract?.let { StringUtil.fromHtml(it).toString().trim() }.orEmpty()
-    val imageModel = page.thumbUrl?.let { ImageService.getRequest(context, url = it) }
-    val shape = RoundedCornerShape(14.dp)
+private fun SectionLabel(stringRes: Int) {
+    Text(
+        text = androidx.compose.ui.res.stringResource(stringRes),
+        color = WikipediaTheme.colors.secondaryColor,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold
+    )
+}
 
+@Composable
+private fun FeaturedArticle(
+    page: PageTitle,
+    onClick: (PageTitle) -> Unit
+) {
+    val title = articleTitle(page)
+    val excerpt = articleExcerpt(page)
     Column(
-        modifier = modifier
-            .clip(shape)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
             .background(WikipediaTheme.colors.backgroundColor)
             .clickable { onClick(page) }
     ) {
-        if (imageModel != null) {
-            FadeInAsyncImage(
-                model = imageModel,
-                placeholder = ColorPainter(WikipediaTheme.colors.paperColor),
-                error = ColorPainter(WikipediaTheme.colors.paperColor),
-                contentDescription = title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(116.dp)
+        ArticleArtwork(
+            page = page,
+            title = title,
+            modifier = Modifier.fillMaxWidth().height(184.dp)
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = title,
+                color = WikipediaTheme.colors.primaryColor,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-        } else {
-            Box(
-                modifier = Modifier.fillMaxWidth().height(116.dp)
-                    .background(WikipediaTheme.colors.paperColor).padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            if (excerpt.isNotBlank()) {
                 Text(
-                    text = title,
-                    color = WikipediaTheme.colors.primaryColor,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    text = excerpt,
+                    color = WikipediaTheme.colors.secondaryColor,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
+    }
+}
 
+@Composable
+private fun CarouselArticle(
+    page: PageTitle,
+    onClick: (PageTitle) -> Unit
+) {
+    val title = articleTitle(page)
+    Column(
+        modifier = Modifier
+            .width(142.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(WikipediaTheme.colors.backgroundColor)
+            .clickable { onClick(page) }
+    ) {
+        ArticleArtwork(
+            page = page,
+            title = title,
+            modifier = Modifier.fillMaxWidth().aspectRatio(0.76f)
+        )
+        Text(
+            text = title,
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            color = WikipediaTheme.colors.primaryColor,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun NormalArticle(
+    page: PageTitle,
+    onClick: (PageTitle) -> Unit
+) {
+    val title = articleTitle(page)
+    val excerpt = articleExcerpt(page)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable { onClick(page) }
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Column(
-            modifier = Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
                 text = title,
@@ -144,5 +244,51 @@ private fun ArticleTile(
                 )
             }
         }
+        Text(
+            text = "›",
+            color = WikipediaTheme.colors.secondaryColor,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(start = 12.dp)
+        )
     }
 }
+
+@Composable
+private fun ArticleArtwork(
+    page: PageTitle,
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val imageModel = page.thumbUrl?.let { runCatching { ImageService.getRequest(context, url = it) }.getOrNull() }
+    if (imageModel != null) {
+        FadeInAsyncImage(
+            model = imageModel,
+            placeholder = ColorPainter(WikipediaTheme.colors.paperColor),
+            error = ColorPainter(WikipediaTheme.colors.paperColor),
+            contentDescription = title,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+        )
+    } else {
+        Box(
+            modifier = modifier.background(WikipediaTheme.colors.paperColor).padding(12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = title,
+                color = WikipediaTheme.colors.primaryColor,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private fun articleTitle(page: PageTitle): String =
+    StringUtil.fromHtml(page.displayText.ifBlank { page.text.replace('_', ' ') }).toString().trim()
+
+private fun articleExcerpt(page: PageTitle): String =
+    page.extract?.let { StringUtil.fromHtml(it).toString().trim() }.orEmpty()
