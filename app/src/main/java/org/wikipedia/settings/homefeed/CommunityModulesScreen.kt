@@ -24,6 +24,7 @@ enum class CommunityModuleType(
         title = R.string.view_featured_article_card_title,
         subtitle = R.string.explore_feed_featured_article_subtitle,
     ),
+    ANIME_MANGA(title = R.string.home_feed_anime_manga_title, subtitle = R.string.home_feed_anime_manga_subtitle),
     TOP_READ(
         title = R.string.view_top_read_card_title,
         subtitle = R.string.view_top_read_card_description

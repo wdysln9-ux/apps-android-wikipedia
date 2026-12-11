@@ -45,6 +45,7 @@ import org.wikipedia.dataclient.page.PageSummary
 import org.wikipedia.events.NewRecommendedReadingListEvent
 import org.wikipedia.feed.model.BasedOnInterestCard
 import org.wikipedia.feed.model.BecauseYouReadCard
+import org.wikipedia.feed.model.AnimeMangaCard
 import org.wikipedia.feed.model.Card
 import org.wikipedia.feed.model.ContinueReadingCard
 import org.wikipedia.feed.model.DayHeaderCard
@@ -548,6 +549,19 @@ class HomeViewModel : ViewModel() {
                     add(FeaturedImageCard(it, age, wikiSite.value))
                 }
             }.toMutableList()
+            if (age == 0) {
+                runCatching {
+                    ServiceFactory.get(wikiSite.value).getAnimeMangaArticles(50).query?.pages.orEmpty()
+                        .asSequence()
+                        .filter { it.pageId > 0 && it.pageProps?.disambiguation == null }
+                        .distinctBy { it.pageId }.shuffled().take(24)
+                        .map { page ->
+                            PageTitle(text = page.title, wiki = wikiSite.value, thumbUrl = page.thumbUrl(),
+                                description = page.description, displayText = page.displayTitle(wikiSite.value.languageCode),
+                                extract = page.extract)
+                        }.toList()
+                }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { cardsForDay.add(AnimeMangaCard(it, age, wikiSite.value)) }
+            }
             if (cardsForDay.isNotEmpty()) {
                 cardsForDay.add(0, DayHeaderCard(age))
             }

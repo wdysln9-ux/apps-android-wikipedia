@@ -874,6 +874,8 @@
     <string name="view_random_card_title">Randomizer</string>
     <string name="view_random_article_card_title">Random article</string>
     <string name="view_random_article_card_action">More random articles</string>
+    <string name="home_feed_anime_manga_title">Anime &amp; Manga</string>
+    <string name="home_feed_anime_manga_subtitle">Explore random anime and manga articles from this Wikipedia.</string>
     <string name="view_top_read_card_title">Top read</string>
     <string name="view_top_read_card_description">What is trending today on Wikipedia</string>
     <string name="view_top_read_card_action">More top read</string>

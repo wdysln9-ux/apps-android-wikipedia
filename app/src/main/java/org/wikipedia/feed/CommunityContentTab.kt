@@ -25,9 +25,11 @@ import org.wikipedia.compose.theme.WikipediaTheme
 import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.extensions.getString
 import org.wikipedia.feed.didyouknow.DidYouKnowModule
+import org.wikipedia.feed.animemanga.AnimeMangaModule
 import org.wikipedia.feed.featured.FeaturedArticleModule
 import org.wikipedia.feed.image.FeaturedImageModule
 import org.wikipedia.feed.model.DayHeaderCard
+import org.wikipedia.feed.model.AnimeMangaCard
 import org.wikipedia.feed.model.DidYouKnowCard
 import org.wikipedia.feed.model.EmptyCommunityCard
 import org.wikipedia.feed.model.FeaturedArticleCard
@@ -132,6 +134,19 @@ fun CommunityContentTab(
                                                     HistoryEntry.SOURCE_FEED_FEATURED
                                                 )
                                             ))
+                                        },
+                                        onCardImpression = { onAction(HomeAction.CardImpression(card, cardIndex)) }
+                                    )
+                                }
+                            }
+                            is AnimeMangaCard -> {
+                                item(key = "anime-manga-${card.age}") {
+                                    AnimeMangaModule(
+                                        wikiSite = wikiSite, pages = card.pages,
+                                        onHideCardClick = { onAction(HomeAction.HideCommunityCard(card)) },
+                                        onHideModuleClick = { onAction(HomeAction.HideModule(card.moduleKey())) },
+                                        onPageClick = { page ->
+                                            onAction(HomeAction.PageClick(card, HistoryEntry(page, HistoryEntry.SOURCE_FEED_MOST_READ)))
                                         },
                                         onCardImpression = { onAction(HomeAction.CardImpression(card, cardIndex)) }
                                     )
