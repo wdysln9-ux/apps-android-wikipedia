@@ -116,6 +116,8 @@
   <string name="page_edit_history_empty_search_message">Empty message text hinting the user to change filters to see more revision history. Please keep the anchor link around the word \"filters\".</string>
   <string name="menu_page_show_tabs">Text hint for the menu button used for showing the list of current tabs.</string>
   <string name="menu_page_other_languages">Menu item for showing list of languages in which this article is available.\n{{Identical|Change language}}</string>
+  <string name="menu_page_translate">Menu item to translate the current article into Indonesian.</string>
+  <string name="menu_page_show_original">Menu item to restore the original untranslated article.</string>
   <string name="menu_page_find_in_page">Menu item for invoking Find in page on current page plus the hint text for the Find in page control</string>
   <string name="menu_page_add_to_watchlist">Menu item for adding the current page to the Watchlist.</string>
   <string name="menu_page_watch">Menu item for adding the current page to the Watchlist. The opposite of {{msg-wm|Wikipedia-android-strings-menu page unwatch}}</string>
