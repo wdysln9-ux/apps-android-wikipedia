@@ -7,6 +7,8 @@ on:
 jobs:
   build_alpha:
     runs-on: ubuntu-latest
+    env:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-java@v6
@@ -26,7 +28,7 @@ jobs:
     - uses: kevin-david/zipalign-sign-android-release@v2
       name: Sign APK
       id: build_signed
-      if: ${{ secrets.SIGNING_KEY != '' }}
+      if: ${{ env.SIGNING_KEY != '' }}
       with:
         releaseDirectory: app/build/outputs/apk/alpha/release
         signingKeyBase64: ${{ secrets.SIGNING_KEY }}
@@ -36,10 +38,10 @@ jobs:
       env:
         BUILD_TOOLS_VERSION: "35.0.0"
     - name: Prepare unsigned APK
-      if: ${{ secrets.SIGNING_KEY == '' }}
+      if: ${{ env.SIGNING_KEY == '' }}
       run: cp app/build/outputs/apk/alpha/release/app-alpha-release.apk app/build/outputs/apk/alpha/release/app-alpha-universal-release.apk
     - name: Rename signed APK
-      if: ${{ secrets.SIGNING_KEY != '' }}
+      if: ${{ env.SIGNING_KEY != '' }}
       run: mv app/build/outputs/apk/alpha/release/app-alpha-release-signed.apk app/build/outputs/apk/alpha/release/app-alpha-universal-release.apk
     - name: Create hash
       run: git rev-parse HEAD > app/build/outputs/apk/alpha/release/rev-hash.txt
