@@ -76,6 +76,8 @@
     <!-- Page toolbar menu -->
     <string name="menu_page_show_tabs">Show tabs</string>
     <string name="menu_page_other_languages">Change language</string>
+    <string name="menu_page_translate">Translate to Indonesian</string>
+    <string name="menu_page_show_original">Show original article</string>
     <string name="menu_page_find_in_page">Find in article</string>
     <string name="menu_page_add_to_watchlist">Add to Watchlist</string>
     <string name="menu_page_watch">Watch</string>
