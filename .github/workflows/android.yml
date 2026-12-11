@@ -26,6 +26,7 @@ jobs:
     - uses: kevin-david/zipalign-sign-android-release@v2
       name: Sign APK
       id: build_signed
+      if: ${{ secrets.SIGNING_KEY != '' }}
       with:
         releaseDirectory: app/build/outputs/apk/alpha/release
         signingKeyBase64: ${{ secrets.SIGNING_KEY }}
@@ -34,10 +35,14 @@ jobs:
         keyPassword: ${{ secrets.KEY_PASSWORD }}
       env:
         BUILD_TOOLS_VERSION: "35.0.0"
+    - name: Prepare unsigned APK
+      if: ${{ secrets.SIGNING_KEY == '' }}
+      run: cp app/build/outputs/apk/alpha/release/app-alpha-release.apk app/build/outputs/apk/alpha/release/app-alpha-universal-release.apk
+    - name: Rename signed APK
+      if: ${{ secrets.SIGNING_KEY != '' }}
+      run: mv app/build/outputs/apk/alpha/release/app-alpha-release-signed.apk app/build/outputs/apk/alpha/release/app-alpha-universal-release.apk
     - name: Create hash
       run: git rev-parse HEAD > app/build/outputs/apk/alpha/release/rev-hash.txt
-    - name: Rename APK to universal
-      run: mv app/build/outputs/apk/alpha/release/app-alpha-release-signed.apk app/build/outputs/apk/alpha/release/app-alpha-universal-release.apk
     - if: github.ref == 'refs/heads/main'
       uses: dev-drprasad/delete-tag-and-release@v1.1
       name: Delete latest alpha tag and release
