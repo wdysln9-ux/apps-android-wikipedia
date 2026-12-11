@@ -313,4 +313,5 @@ private fun articleTitle(page: PageTitle): String =
     StringUtil.fromHtml(page.displayText.ifBlank { page.text.replace('_', ' ') }).toString().trim()
 
 private fun articleExcerpt(page: PageTitle): String =
-    page.extract?.let { StringUtil.fromHtml(it).toString().trim() }.orEmpty()
+    (page.extract?.takeIf { it.isNotBlank() } ?: page.description.orEmpty())
+        .let { StringUtil.fromHtml(it).toString().trim() }
