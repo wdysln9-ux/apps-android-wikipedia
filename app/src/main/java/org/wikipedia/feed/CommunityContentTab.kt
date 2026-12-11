@@ -1,13 +1,13 @@
 package org.wikipedia.feed
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,10 +16,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import org.wikipedia.R
+import androidx.compose.ui.unit.LayoutDirection
 import org.wikipedia.compose.components.menu.PageOverflowMenu
 import org.wikipedia.compose.components.menu.PageOverflowMenuViewModel
 import org.wikipedia.compose.theme.WikipediaTheme
@@ -42,7 +40,9 @@ import org.wikipedia.feed.news.NewsModule
 import org.wikipedia.feed.onthisday.OnThisDayModule
 import org.wikipedia.feed.topread.TopReadModule
 import org.wikipedia.history.HistoryEntry
+import org.wikipedia.R
 import org.wikipedia.util.L10nUtil
+import java.time.LocalDate
 
 @Composable
 fun CommunityContentTab(
