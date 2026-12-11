@@ -112,6 +112,7 @@ enum class PageActionItem constructor(val id: Int,
         fun onCategoriesSelected()
         fun onEditArticleSelected()
         fun onViewOnMapSelected()
+        fun onTranslateSelected()
         fun forwardClick()
     }
 
