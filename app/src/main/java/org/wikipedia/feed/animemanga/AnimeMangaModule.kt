@@ -183,9 +183,10 @@ private fun CarouselArticle(
     onClick: (PageTitle) -> Unit
 ) {
     val title = articleTitle(page)
+    val excerpt = articleExcerpt(page)
     Column(
         modifier = Modifier
-            .width(142.dp)
+            .width(168.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(WikipediaTheme.colors.backgroundColor)
             .clickable { onClick(page) }
@@ -193,17 +194,30 @@ private fun CarouselArticle(
         ArticleArtwork(
             page = page,
             title = title,
-            modifier = Modifier.fillMaxWidth().aspectRatio(0.76f)
+            modifier = Modifier.fillMaxWidth().aspectRatio(1.35f)
         )
-        Text(
-            text = title,
+        Column(
             modifier = Modifier.fillMaxWidth().padding(10.dp),
-            color = WikipediaTheme.colors.primaryColor,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                text = title,
+                color = WikipediaTheme.colors.primaryColor,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (excerpt.isNotBlank()) {
+                Text(
+                    text = excerpt,
+                    color = WikipediaTheme.colors.secondaryColor,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
@@ -217,14 +231,22 @@ private fun NormalArticle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable { onClick(page) }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        ArticleArtwork(
+            page = page,
+            title = title,
+            modifier = Modifier
+                .width(88.dp)
+                .height(76.dp)
+                .clip(RoundedCornerShape(8.dp))
+        )
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            modifier = Modifier.weight(1f).padding(start = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = title,
@@ -248,7 +270,7 @@ private fun NormalArticle(
             text = "›",
             color = WikipediaTheme.colors.secondaryColor,
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(start = 12.dp)
+            modifier = Modifier.padding(start = 8.dp)
         )
     }
 }
