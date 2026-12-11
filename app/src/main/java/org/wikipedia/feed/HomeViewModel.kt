@@ -555,12 +555,13 @@ class HomeViewModel : ViewModel() {
                 .map { it.text }
                 .toSet()
             val animeMangaPages = try {
-                ServiceFactory.get(wikiSite.value).getAnimeMangaArticles(100).query?.pages.orEmpty()
+                // The MediaWiki search generator randomizes across its complete matching
+                // result set on the server; 24 is only the number displayed in this module.
+                ServiceFactory.get(wikiSite.value).getAnimeMangaArticles(24).query?.pages.orEmpty()
                     .asSequence()
                     .filter { it.pageId > 0 && it.pageProps?.disambiguation == null }
                     .filterNot { previouslyShownAnimeMangaTitles.contains(it.title) }
                     .distinctBy { it.pageId }
-                    .shuffled()
                     .take(24)
                     .map { page ->
                         PageTitle(
