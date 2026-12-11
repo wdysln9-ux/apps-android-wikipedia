@@ -225,7 +225,7 @@ interface Service {
     ): MwQueryResponse
 
     @Headers("Cache-Control: no-cache")
-    @GET(MW_API_PREFIX + "action=query&generator=search&gsrnamespace=0&gsrwhat=text&gsrsearch=anime OR manga&prop=pageimages|description|extracts|info|pageprops&exchars=500&exintro=1&explaintext=1&piprop=thumbnail&pilicense=any&inprop=varianttitles|displaytitle&pithumbsize=" + PREFERRED_THUMB_SIZE)
+    @GET(MW_API_PREFIX + "action=query&generator=search&gsrnamespace=0&gsrwhat=text&gsrsort=random&gsrsearch=anime OR manga&prop=pageimages|description|extracts|info|pageprops&exchars=500&exintro=1&explaintext=1&piprop=thumbnail&pilicense=any&inprop=varianttitles|displaytitle&pithumbsize=" + PREFERRED_THUMB_SIZE)
     suspend fun getAnimeMangaArticles(@Query("gsrlimit") count: Int = 50): MwQueryResponse
 
     @Headers("Cache-Control: no-cache")
