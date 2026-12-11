@@ -2660,4 +2660,7 @@
   <string name="notifications_experiment_weekly_most_read_notification_description">Body of notification that says which article is trending this week. %s is the title of the article.</string>
   <string name="home_feed_anime_manga_title">Title of the Anime &amp; Manga module in the Community feed.</string>
   <string name="home_feed_anime_manga_subtitle">Short description of the Anime &amp; Manga module in the Community feed.</string>
+  <string name="home_feed_anime_manga_featured">Label for the featured article section in the Anime &amp; Manga Community module.</string>
+  <string name="home_feed_anime_manga_carousel">Label for the horizontal carousel section in the Anime &amp; Manga Community module.</string>
+  <string name="home_feed_anime_manga_normal">Label for the regular article list section in the Anime &amp; Manga Community module.</string>
 </resources>
