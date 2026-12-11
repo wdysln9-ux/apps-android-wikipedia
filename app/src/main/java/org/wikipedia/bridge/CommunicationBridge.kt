@@ -64,6 +64,14 @@ class CommunicationBridge(private val communicationBridgeListener: Communication
         flushMessages()
     }
 
+    fun loadTranslatedPage(url: String) {
+        isPcsReady = false
+        isMetadataReady = false
+        pendingJSMessages.clear()
+        pendingEvals.clear()
+        communicationBridgeListener.webView.loadUrl(url)
+    }
+
     fun loadBlankPage() {
         communicationBridgeListener.webView.loadUrl("about:blank")
     }
