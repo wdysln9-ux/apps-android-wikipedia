@@ -82,6 +82,10 @@ class PageActionOverflowView(context: Context) : FrameLayout(context) {
                 PageActionItem.EDIT_ARTICLE -> {
                     view.setCompoundDrawablesRelativeWithIntrinsicBounds(PageActionItem.editArticleIcon(model.page?.canEdit != true), 0, 0, 0)
                 }
+                PageActionItem.TRANSLATE -> {
+                    view.setText(if (model.isGoogleTranslated) R.string.menu_page_show_original else R.string.menu_page_translate)
+                    view.visibility = if (enabled) VISIBLE else GONE
+                }
                 PageActionItem.VIEW_ON_MAP -> {
                     val geoAvailable = model.page?.summary?.coordinates != null
                     val tintColor = ResourceUtil.getThemedColorStateList(context, if (geoAvailable) R.attr.primary_color else R.attr.inactive_color)
