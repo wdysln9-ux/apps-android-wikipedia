@@ -595,7 +595,7 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
         callback()?.onPageUpdateProgressBar(visible)
     }
 
-    private fun startLangLinksActivity() {
+    private fun toggleGoogleTranslate() {\n        val currentTitle = model.title ?: return\n        if (model.isGoogleTranslated) {\n            showOriginalArticle()\n            return\n        }\n        val translatedUrl = Uri.Builder()\n            .scheme("https")\n            .authority("translate.google.com")\n            .appendPath("translate")\n            .appendQueryParameter("sl", "auto")\n            .appendQueryParameter("tl", "id")\n            .appendQueryParameter("u", currentTitle.uri)\n            .build()\n            .toString()\n        model.isGoogleTranslated = true\n        updateProgressBar(true)\n        bridge.loadTranslatedPage(translatedUrl)\n    }\n\n    private fun showOriginalArticle() {\n        val currentTitle = model.title ?: return\n        model.isGoogleTranslated = false\n        updateProgressBar(true)\n        bridge.resetHtml(currentTitle)\n    }\n\n    private fun startLangLinksActivity() {
         val historyEntryId = model.curEntry?.id ?: -1
         model.title?.let {
             callback()?.onPageRequestLangLinks(it, historyEntryId)
@@ -1513,7 +1513,7 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
             articleInteractionEvent?.logEditArticleClick()
         }
 
-        override fun onViewOnMapSelected() {
+        override fun onTranslateSelected() {\n            toggleGoogleTranslate()\n        }\n\n        override fun onViewOnMapSelected() {
             title?.let {
                 val location = page?.summary?.coordinates
                 if (location != null) {
