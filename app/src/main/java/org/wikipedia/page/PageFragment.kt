@@ -329,6 +329,10 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
 
     override fun onBackPressed(): Boolean {
         articleInteractionEvent?.logBackClick()
+        if (model.isGoogleTranslated) {
+            showOriginalArticle()
+            return true
+        }
         if (sidePanelHandler.isVisible) {
             sidePanelHandler.hide()
             return true
@@ -414,6 +418,13 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
                     // tells us the page is finished loading. In such a case, we must infer that the
                     // page has now loaded and trigger the remaining logic ourselves.
                     if ("true" != pcsExists) {
+                        if (model.isGoogleTranslated) {
+                            updateProgressBar(false)
+                            bridge.onMetadataReady()
+                            bridge.onPcsReady()
+                            callback()?.onPageLoadComplete()
+                            return@evaluateImmediate
+                        }
                         if (WikipediaApp.instance.currentTheme.isDark) {
                             // TODO: remove when mobile web supports automatic dark mode through
                             // the `prefers-color-scheme` media query.
@@ -595,7 +606,34 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
         callback()?.onPageUpdateProgressBar(visible)
     }
 
-    private fun toggleGoogleTranslate() {\n        val currentTitle = model.title ?: return\n        if (model.isGoogleTranslated) {\n            showOriginalArticle()\n            return\n        }\n        val translatedUrl = Uri.Builder()\n            .scheme("https")\n            .authority("translate.google.com")\n            .appendPath("translate")\n            .appendQueryParameter("sl", "auto")\n            .appendQueryParameter("tl", "id")\n            .appendQueryParameter("u", currentTitle.uri)\n            .build()\n            .toString()\n        model.isGoogleTranslated = true\n        updateProgressBar(true)\n        bridge.loadTranslatedPage(translatedUrl)\n    }\n\n    private fun showOriginalArticle() {\n        val currentTitle = model.title ?: return\n        model.isGoogleTranslated = false\n        updateProgressBar(true)\n        bridge.resetHtml(currentTitle)\n    }\n\n    private fun startLangLinksActivity() {
+    private fun toggleGoogleTranslate() {
+        val currentTitle = model.title ?: return
+        if (model.isGoogleTranslated) {
+            showOriginalArticle()
+            return
+        }
+        val translatedUrl = Uri.Builder()
+            .scheme("https")
+            .authority("translate.google.com")
+            .appendPath("translate")
+            .appendQueryParameter("sl", "auto")
+            .appendQueryParameter("tl", "id")
+            .appendQueryParameter("u", currentTitle.uri)
+            .build()
+            .toString()
+        model.isGoogleTranslated = true
+        updateProgressBar(true)
+        bridge.loadTranslatedPage(translatedUrl)
+    }
+
+    private fun showOriginalArticle() {
+        val currentTitle = model.title ?: return
+        model.isGoogleTranslated = false
+        updateProgressBar(true)
+        bridge.resetHtml(currentTitle)
+    }
+
+    private fun startLangLinksActivity() {
         val historyEntryId = model.curEntry?.id ?: -1
         model.title?.let {
             callback()?.onPageRequestLangLinks(it, historyEntryId)
@@ -1045,6 +1083,7 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
 
     fun loadPage(title: PageTitle, entry: HistoryEntry, pushBackStack: Boolean, stagedScrollY: Int, isRefresh: Boolean = false, highlightText: String? = null) {
         // clear the title in case the previous page load had failed.
+        model.isGoogleTranslated = false;
         clearActivityActionBarTitle()
 
         if (ExclusiveBottomSheetPresenter.getCurrentBottomSheet(childFragmentManager) !is ThemeChooserDialog) {
@@ -1513,7 +1552,11 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
             articleInteractionEvent?.logEditArticleClick()
         }
 
-        override fun onTranslateSelected() {\n            toggleGoogleTranslate()\n        }\n\n        override fun onViewOnMapSelected() {
+        override fun onTranslateSelected() {
+            toggleGoogleTranslate()
+        }
+
+        override fun onViewOnMapSelected() {
             title?.let {
                 val location = page?.summary?.coordinates
                 if (location != null) {
