@@ -139,7 +139,7 @@ private fun FeaturedArticle(
     onClick: (PageTitle) -> Unit
 ) {
     val title = articleTitle(page)
-    val excerpt = articleExcerpt(page)
+    val excerpt = articleDescription(page)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -183,7 +183,7 @@ private fun CarouselArticle(
     onClick: (PageTitle) -> Unit
 ) {
     val title = articleTitle(page)
-    val excerpt = articleExcerpt(page)
+    val excerpt = articleDescription(page)
     Column(
         modifier = Modifier
             .width(168.dp)
@@ -227,7 +227,7 @@ private fun NormalArticle(
     onClick: (PageTitle) -> Unit
 ) {
     val title = articleTitle(page)
-    val excerpt = articleExcerpt(page)
+    val excerpt = articleDescription(page)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -312,6 +312,5 @@ private fun ArticleArtwork(
 private fun articleTitle(page: PageTitle): String =
     StringUtil.fromHtml(page.displayText.ifBlank { page.text.replace('_', ' ') }).toString().trim()
 
-private fun articleExcerpt(page: PageTitle): String =
-    (page.extract?.takeIf { it.isNotBlank() } ?: page.description.orEmpty())
-        .let { StringUtil.fromHtml(it).toString().trim() }
+private fun articleDescription(page: PageTitle): String =
+    page.description.orEmpty().let { StringUtil.fromHtml(it).toString().trim() }
